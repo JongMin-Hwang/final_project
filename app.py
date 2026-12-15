@@ -22,10 +22,10 @@ def new_game(first):                              # 새 판 : 먼저 둘 돌을 
     st.session_state.stone = first
     st.session_state.result = ''                  # '' 진행 중 / '흑' / '백' / '무승부'
     st.session_state.msg = ''                     # 금지 수 경고 문구
-    st.session_state.history = []                 # ★ 기본 ① : 둔 순서 기록 [(r, c), ...]
+    st.session_state.history = []                 # 기본 ① : 둔 순서 기록 [(r, c), ...]
     st.session_state.page = 'play'
 
-def undo():                                       # ★ 기본 ② [무르기] : 마지막 한 수 되돌리기
+def undo():                                       # 기본 ② [무르기] : 마지막 한 수 되돌리기
     history = st.session_state.history
     if history:                                   # 둔 수가 있을 때만
         r, c = history.pop()                      # 마지막 수를 기록에서 꺼내기
@@ -62,37 +62,37 @@ else:
     if st.session_state.msg:
         st.warning(st.session_state.msg)
 
-    history = st.session_state.history            # ★ 둔 순서 목록
-    last = None                                   # ★
-    if history:                                   # ★ 둔 수가 있을 때만
-        last = history[-1]                        # ★ 마지막 수 (r, c)
+    history = st.session_state.history            # 둔 순서 목록
+    last = None
+    if history:                                   # 둔 수가 있을 때만
+        last = history[-1]                        # 마지막 수 (r, c)
 
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
-            if (r, c) == last:                    # ★
-                btype = 'primary'                 # ★ 마지막 수 = 빨간 버튼
-            else:                                 # ★
-                btype = 'secondary'               # ★ 나머지 = 기본 버튼
-            label = MARK[board[r][c]]             # ★ 심화 B : 버튼 글자
+            if (r, c) == last:
+                btype = 'primary'                 # 마지막 수 = 빨간 버튼
+            else:
+                btype = 'secondary'               # 나머지 = 기본 버튼
+            label = MARK[board[r][c]]             # 심화 B : 버튼 글자
             ban = not done and is_forbidden(board, r, c, st.session_state.stone)
-            if ban:                               # ★ 지금 차례가 둘 수 없는 칸
+            if ban:                               # 지금 차례가 둘 수 없는 칸
                 label = '❌'
             clicked = cols[c].button(label, key=f'{r}-{c}', type=btype,
-                                     disabled=ban, use_container_width=True)   # ★ ❌ 칸은 못 누름
+                                     disabled=ban, use_container_width=True)   # ❌ 칸은 못 누름
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
                 board[r][c] = stone
-                history.append((r, c))            # ★ 돌을 놓은 직후 기록
+                history.append((r, c))            # 돌을 놓은 직후 기록
                 st.session_state.msg = ''
                 if is_win(board, r, c):
                     st.session_state.result = stone
                     st.session_state.wins[stone] += 1
-                elif stone == BLACK and is_overline(board, r, c):      # ★ 심화 A : 흑 장목 금지
+                elif stone == BLACK and is_overline(board, r, c):      # 심화 A : 흑 장목 금지
                     board[r][c] = EMPTY
                     history.pop()
                     st.session_state.msg = '흑은 장목(6개 이상)을 둘 수 없습니다. 다른 곳에 두세요.'
-                elif stone == BLACK and is_double_three(board, r, c):  # ★ 심화 A : 3-3은 흑만 금지
+                elif stone == BLACK and is_double_three(board, r, c):  # 심화 A : 3-3은 흑만 금지
                     board[r][c] = EMPTY           # 3-3이면 되돌리기
                     history.pop()                 # 기록도 되돌리기
                     st.session_state.msg = '흑은 3-3 금지 자리입니다. 다른 곳에 두세요.'
@@ -108,8 +108,8 @@ else:
     elif done:
         st.success(f'{st.session_state.result}이 이겼습니다!')
 
-    c1, c2, c3 = st.columns(3)                    # ★ 버튼 3개
-    c1.button('무르기', on_click=undo, disabled=done or not history,   # ★
+    c1, c2, c3 = st.columns(3)                    # 버튼 3개
+    c1.button('무르기', on_click=undo, disabled=done or not history,
               use_container_width=True)
     c2.button('새 게임', on_click=go_start, use_container_width=True)
     c3.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
