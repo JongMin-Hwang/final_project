@@ -21,7 +21,7 @@ def new_game(first):                              # 새 판 : 먼저 둘 돌을 
     st.session_state.board = make_board()
     st.session_state.stone = first
     st.session_state.result = ''                  # '' 진행 중 / '흑' / '백' / '무승부'
-    st.session_state.msg = ''                     # 3-3 경고 문구
+    st.session_state.msg = ''                     # 금지 수 경고 문구
     st.session_state.history = []                 # ★ 기본 ① : 둔 순서 기록 [(r, c), ...]
     st.session_state.page = 'play'
 
@@ -84,10 +84,14 @@ else:
                 if is_win(board, r, c):
                     st.session_state.result = stone
                     st.session_state.wins[stone] += 1
-                elif is_double_three(board, r, c):
+                elif stone == BLACK and is_overline(board, r, c):      # ★ 심화 A : 흑 장목 금지
+                    board[r][c] = EMPTY
+                    history.pop()
+                    st.session_state.msg = '흑은 장목(6개 이상)을 둘 수 없습니다. 다른 곳에 두세요.'
+                elif stone == BLACK and is_double_three(board, r, c):  # ★ 심화 A : 3-3은 흑만 금지
                     board[r][c] = EMPTY           # 3-3이면 되돌리기
-                    history.pop()                 # ★ 기록도 되돌리기
-                    st.session_state.msg = '3-3 금지 자리입니다. 다른 곳에 두세요.'
+                    history.pop()                 # 기록도 되돌리기
+                    st.session_state.msg = '흑은 3-3 금지 자리입니다. 다른 곳에 두세요.'
                 elif is_full(board):
                     st.session_state.result = '무승부'
                 else:
@@ -113,7 +117,9 @@ st.markdown('''
 **게임 규칙**
 - 15×15 판에 흑과 백이 번갈아 한 개씩 돌을 놓는다.
 - 가로 · 세로 · 대각선으로 5개를 먼저 이으면 승리한다.
-- 흑 · 백 모두 **3-3 금지** : 한 번에 열린 3을 두 줄 만드는 자리에는 둘 수 없다.
+- **흑** : 정확히 5개일 때만 승리 · **3-3 금지** · **장목(6개 이상) 금지**
+- **백** : 5개 이상이면 승리(6목도 승리) · 3-3 허용
+- 3-3 : 한 번에 열린 3을 두 줄 만드는 자리
 - [무르기] : 마지막 한 수를 되돌리고, 그 돌을 둔 사람이 다시 둔다.
 - [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
