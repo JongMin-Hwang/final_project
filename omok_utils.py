@@ -101,3 +101,16 @@ def is_overline(board, r, c):
         if total > WIN:
             return True
     return False
+
+# [블록 12] 지금 차례(stone)가 (r, c)에 두면 금지인가? : 잠깐 놓아 보고 반드시 되돌린다
+def is_forbidden(board, r, c, stone):
+    if stone == WHITE:                    # 심화 A : 백은 금지 수 없음
+        return False
+    if not can_place(board, r, c):        # 이미 돌이 있거나 판 밖
+        return False
+    board[r][c] = stone                   # ① 잠깐 놓아 보기
+    result = False
+    if not is_win(board, r, c):           # 5목이 되면 금지 아님
+        result = is_overline(board, r, c) or is_double_three(board, r, c)   # 장목 또는 3-3
+    board[r][c] = EMPTY                   # ② 반드시 되돌리기
+    return result
